@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory-Game</title>
+    <!-- 导入css样式 -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- 欢迎界面 -->
+    <div id="welcomeScreen" class="welcome-screen">
+        <div class="welcome-content">
+            <div class="game-logo">
+                <div class="logo-decoration">
+                    <span class="float-emoji">🎮</span>
+                    <span class="float-emoji">🌟</span>
+                    <span class="float-emoji">🎨</span>
+                    <span class="float-emoji">🎪</span>
+                </div>
+                <h1 class="game-title">记忆翻牌</h1>
+            </div>
+
+            <button id="startButton" class="start-button">
+                <span class="button-text">开始游戏</span>
+            </button>
+
+            <div class="game-rules">
+                <h3 class="rules-title">🎯 游戏说明</h3>
+                <div class="rules-content">
+                    <div class="rule-item">
+                        <span class="rule-icon">🎴</span>
+                        <span class="rule-text">点击卡牌翻开，找到相同图案配对</span>
+                    </div>
+                    <div class="rule-item">
+                        <span class="rule-icon">🔥</span>
+                        <span class="rule-text">连续匹配获得连击加分</span>
+                    </div>
+                    <div class="rule-item">
+                        <span class="rule-icon">⭐</span>
+                        <span class="rule-text">基础分10分，连击每次+5分</span>
+                    </div>
+                    <div class="rule-item">
+                        <span class="rule-icon">⌨️</span>
+                        <span class="rule-text">支持方向键+空格键操作</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="difficulty-preview">
+                <div class="diff-card">
+                    <div class="diff-icon">😊</div>
+                    <div class="diff-name">简单</div>
+                    <div class="diff-size">3×4</div>
+                </div>
+                <div class="diff-card">
+                    <div class="diff-icon">😎</div>
+                    <div class="diff-name">中等</div>
+                    <div class="diff-size">4×4</div>
+                </div>
+                <div class="diff-card">
+                    <div class="diff-icon">🔥</div>
+                    <div class="diff-name">困难</div>
+                    <div class="diff-size">4×6</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 装饰元素 -->
+        <div id="stars"></div>
+
+        <div class="stars">
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+        </div>
+
+
+        <div class="glow-orbs">
+            <div class="orb"></div>
+            <div class="orb"></div>
+            <div class="orb"></div>
+        </div>
+    </div>
+
+    <!-- 游戏主界面 -->
+    <div id="gameScreen" class="game-screen" style="display: none;">
+
+        <!-- 游戏界面星星 -->
+        <div class="stars game-stars">
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+        </div>
+
+        <div class="container">
+            <header class="game-header">
+                <div class="header-top">
+                    <h1 class="header-title">🎮 记忆翻牌</h1>
+                    <div class="header-right">
+                        <div class="user-info">
+                            <span class="user-icon">👤</span>
+                            <span class="username">{{ username }}</span>
+                        </div>
+                        <div class="header-buttons">
+                            <button id="showScoreBtn" class="btn-history">
+                                <span>📊 历史记录</span>
+                            </button>
+                            <button id="logoutBtn" class="btn-logout">
+                                <span>🚪 退出</span>
+                            </button>
+                            <button id="backToMenu" class="btn-back">
+                                <span>⬅️ 返回</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 难度选择 -->
+                <div class="difficulty-selector">
+                    <button class="btn-difficulty" data-difficulty="easy">
+                        <span class="diff-emoji">😊</span>
+                        <span>简单 (3×4)</span>
+                    </button>
+                    <button class="btn-difficulty active" data-difficulty="medium">
+                        <span class="diff-emoji">😎</span>
+                        <span>中等 (4×4)</span>
+                    </button>
+                    <button class="btn-difficulty" data-difficulty="hard">
+                        <span class="diff-emoji">🔥</span>
+                        <span>困难 (4×6)</span>
+                    </button>
+                </div>
+
+                <!-- 卡牌类型选择 -->
+                <div class="card-type-selector">
+                    <button class="btn-card-type active" data-type="auto">
+                        <span class="type-icon">🎲</span>
+                        <span>自动</span>
+                    </button>
+                    <button class="btn-card-type" data-type="emoji">
+                        <span class="type-icon">😀</span>
+                        <span>表情</span>
+                    </button>
+                    <button class="btn-card-type" data-type="image">
+                        <span class="type-icon">🖼️</span>
+                        <span>图片</span>
+                    </button>
+                    <button class="btn-card-type" data-type="word">
+                        <span class="type-icon">📝</span>
+                        <span>单词</span>
+                    </button>
+                </div>
+
+                <div class="game-info">
+                    <div class="info-item score-item">
+                        <span class="info-icon">⭐</span>
+                        <div class="info-content">
+                            <span class="label">分数</span>
+                            <span id="score" class="value">0</span>
+                        </div>
+                    </div>
+                    <div class="info-item highscore-item">
+                        <span class="info-icon">🏆</span>
+                        <div class="info-content">
+                            <span class="label">最高分</span>
+                            <span id="highScore" class="value">0</span>
+                        </div>
+                    </div>
+                    <div class="info-item combo-display">
+                        <span class="info-icon">🔥</span>
+                        <div class="info-content">
+                            <span class="label">连击</span>
+                            <span id="combo" class="value combo-value">0</span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">👣</span>
+                        <div class="info-content">
+                            <span class="label">移动</span>
+                            <span id="moves" class="value">0</span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">⏱️</span>
+                        <div class="info-content">
+                            <span class="label">时间</span>
+                            <span id="timer" class="value">0s</span>
+                        </div>
+                    </div>
+                </div>
+                <button id="newGame" class="btn-new-game">
+                    <span>🎲 新游戏</span>
+                </button>
+            </header>
+
+            <div class="game-layout">
+                <div id="gameBoard" class="game-board">
+                <!-- 卡牌通过 JS 动态生成 -->
+                </div>
+
+                <aside class="leaderboard-panel">
+                    <div class="leaderboard-header">
+                        <span class="lb-icon">🏆</span>
+                        <span class="lb-title">排行榜</span>
+                        <span id="lbDifficultyTag" class="lb-tag">中等</span>
+                    </div>
+                    <div id="leaderboardList" class="leaderboard-list">
+                        <div class="leaderboard-empty">暂无数据</div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+
+        <!-- 游戏完成模态框 -->
+        <div id="winModal" class="modal">
+            <div class="modal-content win-modal">
+                <div class="win-decoration">
+                    <span class="win-emoji">🎉</span>
+                    <span class="win-emoji">🎊</span>
+                    <span class="win-emoji">✨</span>
+                </div>
+                <h2 class="win-title">🎉 恭喜完成！</h2>
+                <div class="game-result">
+                    <h3 class="result-subtitle">本局成绩</h3>
+                    <div class="win-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">最终分数</span>
+                            <span id="finalScore" class="stat-value">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">总移动数</span>
+                            <span id="finalMoves" class="stat-value">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">最高连击</span>
+                            <span id="maxCombo" class="stat-value">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">用时</span>
+                            <span id="finalTime" class="stat-value">0s</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-buttons">
+                    <button id="playAgain" class="btn-modal primary">
+                        <span>🔄 再玩一局</span>
+                    </button>
+                    <button id="closeWin" class="btn-modal">
+                        <span>❌ 关闭</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 历史记录模态框 -->
+        <div id="scoreModal" class="modal">
+            <div class="modal-content scores-modal">
+                <h2 class="modal-title">📊 历史分数记录</h2>
+                <div class="scores-tabs">
+                    <button class="score-tab" data-difficulty="easy">😊 简单</button>
+                    <button class="score-tab active" data-difficulty="medium">😎 中等</button>
+                    <button class="score-tab" data-difficulty="hard">🔥 困难</button>
+                </div>
+                <div id="scoresTable" class="scores-table">
+                    <!-- 分数列表将通过JavaScript生成 -->
+                </div>
+                <button id="closeScores" class="btn-close-scores">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 导入JavaScript样式，实现动态、交互效果 -->
+    <script type="module" src="{{ url_for('static', filename='game.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='meteorShower.js') }}"></script>
+</body>
+</html>
